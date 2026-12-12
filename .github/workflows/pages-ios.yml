@@ -1,0 +1,38 @@
+name: Pasang CHAMPION iPhone (GitHub Pages)
+
+# Dipicu saat champion-ios.zip diunggah ke akar repo, atau manual (Actions > Run workflow).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'champion-ios.zip'
+      - '.github/workflows/pages-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak situs iPhone
+        run: |
+          unzip -q champion-ios.zip
+          test -f champion-ios/site/index.html || { echo "::error::champion-ios/site/index.html tidak ada"; exit 1; }
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: champion-ios/site
+      - id: deploy
+        uses: actions/deploy-pages@v4
